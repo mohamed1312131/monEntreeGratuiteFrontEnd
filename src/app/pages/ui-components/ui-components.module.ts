@@ -35,6 +35,7 @@ import { BlockListComponent } from '../email-templates/block-list/block-list.com
 import { CampaignListComponent } from '../email-templates/campaign-list/campaign-list.component';
 import { CampaignStatsComponent } from '../email-templates/campaign-stats/campaign-stats.component';
 import { TemplateBuilderComponent } from './template-builder/template-builder.component';
+import { FormBuilderComponent } from './form-builder/form-builder.component';
 
 @NgModule({
   imports: [
@@ -67,7 +68,8 @@ import { TemplateBuilderComponent } from './template-builder/template-builder.co
     EditVideoComponent,
     ExcelUploadComponent,
     CampaignHistoryComponent,
-    BlockListComponent
+    BlockListComponent,
+    FormBuilderComponent
   ],
 })
 export class UicomponentsModule {}

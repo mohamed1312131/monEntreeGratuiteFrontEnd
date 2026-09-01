@@ -77,6 +77,11 @@ export const navItems: NavItem[] = [
     navCap: 'Configuration',
   },
   {
+    displayName: 'Formulaire de réservation',
+    iconName: 'forms',
+    route: '/admin/ui-components/form-builder',
+  },
+  {
     displayName: 'Paramètres du Site',
     iconName: 'settings',
     route: '/admin/ui-components/settings',

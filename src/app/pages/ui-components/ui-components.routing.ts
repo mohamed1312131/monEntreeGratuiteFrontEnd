@@ -13,6 +13,7 @@ import { PublicUnsubscribeComponent } from '../public-unsubscribe/public-unsubsc
 import { BlockListComponent } from '../email-templates/block-list/block-list.component';
 import { CampaignListComponent } from '../email-templates/campaign-list/campaign-list.component';
 import { TemplateBuilderComponent } from './template-builder/template-builder.component';
+import { FormBuilderComponent } from './form-builder/form-builder.component';
 
 export const UiComponentsRoutes: Routes = [
   {
@@ -41,6 +42,11 @@ export const UiComponentsRoutes: Routes = [
       {
         path: 'settings',
         component: SettingsComponent,
+        data: { fullWidth: true }
+      },
+      {
+        path: 'form-builder',
+        component: FormBuilderComponent,
         data: { fullWidth: true }
       },
       {
