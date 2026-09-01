@@ -1,311 +1,139 @@
-<div class="form-builder-page">
-  <header class="builder-header">
-    <div class="header-copy">
-      <div class="title-row">
-        <span class="title-icon"><mat-icon>dynamic_form</mat-icon></span>
-        <div>
-          <h1>Formulaire de réservation</h1>
-          <p>Personnalisez les champs affichés sur la page d’accueil et les liens VIP-LUX.</p>
-        </div>
-      </div>
-
-      <div class="status-row">
-        <span class="prototype-badge"><span></span> Prototype statique</span>
-        <span class="target-badge"><mat-icon>home</mat-icon> Page d’accueil</span>
-        <span class="target-badge"><mat-icon>link</mat-icon> URL de foire</span>
-        <span class="change-badge" *ngIf="hasLocalChanges">Modifications locales</span>
+<div class="simple-builder-page">
+  <header class="page-header">
+    <div class="header-title">
+      <span class="header-icon"><mat-icon>forms_add_on</mat-icon></span>
+      <div>
+        <h1>Personnaliser le formulaire</h1>
+        <p>Ajoutez vos questions et choisissez simplement la façon dont le visiteur doit répondre.</p>
       </div>
     </div>
 
     <div class="header-actions">
-      <button mat-stroked-button type="button" (click)="resetPrototype()">
-        <mat-icon>restart_alt</mat-icon>
-        Réinitialiser
-      </button>
-      <button mat-stroked-button type="button" (click)="showStaticNotice('Enregistrement du brouillon')">
+      <span class="static-badge">Prototype statique</span>
+      <button mat-flat-button color="primary" type="button" (click)="savePrototype()">
         <mat-icon>save</mat-icon>
-        Enregistrer le brouillon
-      </button>
-      <button mat-flat-button color="primary" type="button" (click)="showStaticNotice('Publication')">
-        <mat-icon>publish</mat-icon>
-        Publier
+        Enregistrer
       </button>
     </div>
   </header>
 
-  <section class="scope-bar">
-    <div class="scope-copy">
-      <span class="scope-icon"><mat-icon>tune</mat-icon></span>
-      <div>
-        <strong>Portée de la configuration</strong>
-        <span>Choisissez une configuration commune ou une version spécifique à une foire.</span>
-      </div>
+  <section class="simple-help">
+    <mat-icon>info</mat-icon>
+    <div>
+      <strong>Comment ça marche ?</strong>
+      <p>Écrivez le texte de la question, choisissez le type de réponse, puis ajoutez les choix si nécessaire.</p>
     </div>
-
-    <mat-button-toggle-group [(ngModel)]="formScope" (change)="markChanged()" aria-label="Portée du formulaire">
-      <mat-button-toggle value="global">Formulaire global</mat-button-toggle>
-      <mat-button-toggle value="fair">Par foire</mat-button-toggle>
-    </mat-button-toggle-group>
-
-    <mat-form-field appearance="outline" class="fair-selector" *ngIf="formScope === 'fair'">
-      <mat-label>Foire concernée</mat-label>
-      <mat-select [(ngModel)]="selectedFair" (selectionChange)="markChanged()">
-        <mat-option *ngFor="let fair of fairs" [value]="fair.value">{{ fair.label }}</mat-option>
-      </mat-select>
-    </mat-form-field>
+    <div class="steps">
+      <span><b>1</b> Écrire la question</span>
+      <span><b>2</b> Choisir la réponse</span>
+      <span><b>3</b> Ajouter les choix</span>
+    </div>
   </section>
 
-  <div class="builder-workspace">
-    <aside class="builder-panel fields-panel">
-      <div class="panel-heading">
-        <div>
-          <span class="eyebrow">Structure</span>
-          <h2>Champs du formulaire</h2>
-        </div>
-        <span class="field-count">{{ fields.length }}</span>
+  <main class="builder-content">
+    <div class="form-name-card">
+      <label for="formName">Nom du formulaire</label>
+      <input id="formName" [(ngModel)]="formName" />
+      <small>Ce nom est seulement utilisé dans l’administration.</small>
+    </div>
+
+    <div class="fields-header">
+      <div>
+        <h2>Questions du formulaire</h2>
+        <p>{{ fields.length }} champ{{ fields.length > 1 ? 's' : '' }}</p>
       </div>
+      <button mat-flat-button color="primary" type="button" (click)="addField()">
+        <mat-icon>add</mat-icon>
+        Ajouter une question
+      </button>
+    </div>
 
-      <div class="fields-list">
-        <button
-          *ngFor="let field of fields; let index = index; trackBy: trackByKey"
-          type="button"
-          class="field-item"
-          [class.selected]="selectedFieldIndex === index"
-          [class.hidden-field]="!field.visible"
-          (click)="selectField(index)">
-          <span class="drag-handle"><mat-icon>drag_indicator</mat-icon></span>
-          <span class="field-type-icon"><mat-icon>{{ getFieldIcon(field.type) }}</mat-icon></span>
-          <span class="field-summary">
-            <strong>{{ field.label }}</strong>
-            <small>{{ field.type }} · {{ field.required ? 'Obligatoire' : 'Optionnel' }}</small>
-          </span>
-          <mat-icon class="lock-icon" *ngIf="field.protected" matTooltip="Champ essentiel">lock</mat-icon>
-          <span
-            class="visibility-control"
-            [class.disabled]="field.protected"
-            [matTooltip]="field.protected ? 'Ce champ doit rester visible' : (field.visible ? 'Masquer' : 'Afficher')"
-            (click)="toggleVisibility(field, $event)">
-            <mat-icon>{{ field.visible ? 'visibility' : 'visibility_off' }}</mat-icon>
-          </span>
-        </button>
-      </div>
+    <div class="fields-list">
+      <article
+        class="field-card"
+        *ngFor="let field of fields; let fieldIndex = index; trackBy: trackByFieldId"
+        [id]="'field-' + fieldIndex">
+        <div class="field-number">{{ fieldIndex + 1 }}</div>
 
-      <div class="field-library">
-        <div class="library-title">
-          <span>Ajouter un champ</span>
-          <small>Prototype local</small>
-        </div>
-        <div class="library-grid">
-          <button *ngFor="let item of fieldLibrary" type="button" (click)="addField(item.type)">
-            <mat-icon>{{ item.icon }}</mat-icon>
-            <span>{{ item.label }}</span>
-          </button>
-        </div>
-      </div>
-    </aside>
+        <div class="field-content">
+          <div class="main-controls">
+            <label class="control question-control">
+              <span>Texte de la question</span>
+              <input [(ngModel)]="field.label" placeholder="Écrivez votre question" />
+            </label>
 
-    <main class="builder-panel settings-panel">
-      <div class="panel-heading settings-heading">
-        <div>
-          <span class="eyebrow">Propriétés</span>
-          <h2>{{ selectedField.label }}</h2>
-        </div>
-        <span class="system-badge" *ngIf="selectedField.protected"><mat-icon>verified_user</mat-icon> Essentiel</span>
-      </div>
-
-      <div class="settings-scroll">
-        <div class="field-position-actions">
-          <button mat-stroked-button type="button" (click)="moveField(-1)" [disabled]="selectedFieldIndex === 0">
-            <mat-icon>arrow_upward</mat-icon> Monter
-          </button>
-          <button mat-stroked-button type="button" (click)="moveField(1)" [disabled]="selectedFieldIndex === fields.length - 1">
-            <mat-icon>arrow_downward</mat-icon> Descendre
-          </button>
-          <button mat-icon-button type="button" matTooltip="Dupliquer" (click)="duplicateSelectedField()">
-            <mat-icon>content_copy</mat-icon>
-          </button>
-          <button mat-icon-button type="button" class="delete-action" matTooltip="Supprimer" (click)="removeSelectedField()">
-            <mat-icon>delete_outline</mat-icon>
-          </button>
-        </div>
-
-        <div class="settings-section">
-          <h3>Contenu</h3>
-          <div class="control-grid">
-            <mat-form-field appearance="outline" class="full-control">
-              <mat-label>Type de champ</mat-label>
-              <mat-select
-                [(ngModel)]="selectedField.type"
-                [disabled]="selectedField.protected"
-                (selectionChange)="onFieldTypeChange()">
-                <mat-option *ngFor="let item of fieldLibrary" [value]="item.type">{{ item.label }}</mat-option>
-              </mat-select>
-              <mat-hint *ngIf="selectedField.protected">Le type technique de ce champ est protégé.</mat-hint>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="full-control">
-              <mat-label>Libellé</mat-label>
-              <input matInput [(ngModel)]="selectedField.label" (ngModelChange)="markChanged()" />
-              <mat-hint>Le texte visible au-dessus du champ.</mat-hint>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="full-control" *ngIf="selectedField.type !== 'checkbox'">
-              <mat-label>Texte indicatif</mat-label>
-              <input matInput [(ngModel)]="selectedField.placeholder" (ngModelChange)="markChanged()" />
-            </mat-form-field>
-
-            <mat-form-field appearance="outline" class="full-control">
-              <mat-label>Texte d’aide</mat-label>
-              <textarea matInput rows="3" [(ngModel)]="selectedField.helpText" (ngModelChange)="markChanged()"></textarea>
-            </mat-form-field>
+            <label class="control type-control">
+              <span>Type de réponse</span>
+              <select [(ngModel)]="field.type" (change)="onTypeChange(field)">
+                <option *ngFor="let inputType of inputTypes" [value]="inputType.value">
+                  {{ inputType.label }}
+                </option>
+              </select>
+            </label>
           </div>
-        </div>
 
-        <div class="settings-section">
-          <h3>Comportement</h3>
-          <div class="toggle-setting">
-            <div>
-              <strong>Champ visible</strong>
-              <span>Afficher ce champ sur les deux formulaires publics.</span>
+          <label class="required-control">
+            <input type="checkbox" [(ngModel)]="field.required" />
+            <span>Réponse obligatoire</span>
+          </label>
+
+          <div class="choices-section" *ngIf="usesChoices(field)">
+            <div class="choices-heading">
+              <div>
+                <strong>{{ field.type === 'select' ? 'Choix de la liste' : 'Libellés des cases' }}</strong>
+                <span>Modifiez les textes proposés au visiteur.</span>
+              </div>
+              <button mat-stroked-button type="button" (click)="addChoice(field)">
+                <mat-icon>add</mat-icon>
+                Ajouter un choix
+              </button>
             </div>
-            <mat-slide-toggle
-              [(ngModel)]="selectedField.visible"
-              [disabled]="selectedField.protected"
-              (change)="markChanged()">
-            </mat-slide-toggle>
-          </div>
-          <div class="toggle-setting">
-            <div>
-              <strong>Réponse obligatoire</strong>
-              <span>L’utilisateur doit compléter ce champ avant l’envoi.</span>
-            </div>
-            <mat-slide-toggle
-              [(ngModel)]="selectedField.required"
-              [disabled]="selectedField.protected"
-              (change)="markChanged()">
-            </mat-slide-toggle>
-          </div>
-          <div class="protected-note" *ngIf="selectedField.protected">
-            <mat-icon>shield</mat-icon>
-            <div>
-              <strong>Champ essentiel protégé</strong>
-              <span>Son libellé reste personnalisable, mais il ne peut pas être masqué ou rendu optionnel.</span>
-            </div>
-          </div>
-        </div>
 
-        <div class="settings-section" *ngIf="selectedField.type === 'select' && selectedField.options">
-          <div class="section-title-row">
-            <h3>Options de réponse</h3>
-            <span>{{ selectedField.options.length }} option(s)</span>
-          </div>
-          <div class="options-list">
-            <div class="option-row" *ngFor="let option of selectedField.options; let optionIndex = index">
-              <mat-icon>drag_indicator</mat-icon>
-              <input [(ngModel)]="option.label" (ngModelChange)="markChanged()" aria-label="Libellé de l’option" />
-              <button type="button" (click)="removeOption(optionIndex)" aria-label="Supprimer l’option">
+            <div class="choice-row" *ngFor="let choice of field.choices; let choiceIndex = index; trackBy: trackByChoiceId">
+              <span class="choice-marker">
+                <mat-icon>{{ field.type === 'select' ? 'radio_button_unchecked' : 'check_box_outline_blank' }}</mat-icon>
+              </span>
+              <input [(ngModel)]="choice.label" [placeholder]="'Choix ' + (choiceIndex + 1)" />
+              <button
+                type="button"
+                class="remove-choice"
+                (click)="removeChoice(field, choiceIndex)"
+                aria-label="Supprimer ce choix"
+                matTooltip="Supprimer ce choix">
                 <mat-icon>close</mat-icon>
               </button>
             </div>
           </div>
-          <div class="add-option-row">
-            <input
-              [(ngModel)]="newOptionLabel"
-              (keyup.enter)="addOption()"
-              placeholder="Nouvelle option"
-              aria-label="Nouvelle option" />
-            <button mat-stroked-button type="button" (click)="addOption()" [disabled]="!newOptionLabel.trim()">
-              <mat-icon>add</mat-icon> Ajouter
-            </button>
-          </div>
         </div>
-      </div>
-    </main>
 
-    <aside class="builder-panel preview-panel">
-      <div class="panel-heading preview-heading">
-        <div>
-          <span class="eyebrow">Aperçu en direct</span>
-          <h2>Expérience visiteur</h2>
+        <div class="field-actions">
+          <button mat-icon-button type="button" (click)="moveField(fieldIndex, -1)" [disabled]="fieldIndex === 0" matTooltip="Monter">
+            <mat-icon>arrow_upward</mat-icon>
+          </button>
+          <button mat-icon-button type="button" (click)="moveField(fieldIndex, 1)" [disabled]="fieldIndex === fields.length - 1" matTooltip="Descendre">
+            <mat-icon>arrow_downward</mat-icon>
+          </button>
+          <button mat-icon-button type="button" class="delete-field" (click)="removeField(fieldIndex)" matTooltip="Supprimer la question">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
         </div>
-        <mat-button-toggle-group [(ngModel)]="previewMode" aria-label="Format de prévisualisation">
-          <mat-button-toggle value="desktop" matTooltip="Ordinateur"><mat-icon>desktop_windows</mat-icon></mat-button-toggle>
-          <mat-button-toggle value="mobile" matTooltip="Mobile"><mat-icon>smartphone</mat-icon></mat-button-toggle>
-        </mat-button-toggle-group>
+      </article>
+    </div>
+
+    <button class="large-add-button" type="button" (click)="addField()">
+      <mat-icon>add_circle_outline</mat-icon>
+      <span>Ajouter une autre question</span>
+    </button>
+
+    <footer class="bottom-actions">
+      <div>
+        <mat-icon>devices</mat-icon>
+        <span>Ce formulaire sera utilisé sur la page d’accueil et sur les liens VIP-LUX.</span>
       </div>
-
-      <div class="preview-stage" [class.mobile-preview]="previewMode === 'mobile'">
-        <div class="browser-frame">
-          <div class="browser-bar">
-            <span></span><span></span><span></span>
-            <div>monentreegratuite.com</div>
-          </div>
-          <div class="preview-form">
-            <div class="preview-brand">VIP<span>LUX</span></div>
-            <div class="preview-event">
-              <span class="event-date"><mat-icon>event</mat-icon> 12–14 septembre 2026</span>
-              <h3>Foire de démonstration</h3>
-              <p><mat-icon>location_on</mat-icon> Paris Expo · France</p>
-            </div>
-
-            <div class="preview-intro">
-              <h4>{{ formTitle }}</h4>
-              <p>{{ formDescription }}</p>
-            </div>
-
-            <div class="preview-fields">
-              <div class="preview-field" *ngFor="let field of visibleFields; trackBy: trackByKey" [class.checkbox-preview]="field.type === 'checkbox'">
-                <ng-container *ngIf="field.type !== 'checkbox'; else checkboxPreview">
-                  <label>{{ field.label }} <span *ngIf="field.required">*</span></label>
-
-                  <div class="fake-input" *ngIf="field.type !== 'select' && field.type !== 'textarea'">
-                    <span>{{ field.placeholder || 'Votre réponse' }}</span>
-                    <mat-icon>{{ getFieldIcon(field.type) }}</mat-icon>
-                  </div>
-
-                  <div class="fake-input fake-textarea" *ngIf="field.type === 'textarea'">
-                    <span>{{ field.placeholder || 'Votre réponse' }}</span>
-                  </div>
-
-                  <div class="fake-input" *ngIf="field.type === 'select'">
-                    <span>{{ field.placeholder || 'Sélectionnez' }}</span>
-                    <mat-icon>expand_more</mat-icon>
-                  </div>
-
-                  <small *ngIf="field.helpText">{{ field.helpText }}</small>
-                </ng-container>
-
-                <ng-template #checkboxPreview>
-                  <span class="fake-checkbox"></span>
-                  <div>
-                    <label>{{ field.label }} <span *ngIf="field.required">*</span></label>
-                    <small *ngIf="field.helpText">{{ field.helpText }}</small>
-                  </div>
-                </ng-template>
-              </div>
-            </div>
-
-            <button class="preview-submit" type="button">{{ submitButtonLabel }}</button>
-            <p class="preview-privacy"><mat-icon>lock</mat-icon> Vos données sont traitées de manière sécurisée.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="form-copy-settings">
-        <h3>Textes généraux</h3>
-        <label>
-          Titre du formulaire
-          <input [(ngModel)]="formTitle" (ngModelChange)="markChanged()" />
-        </label>
-        <label>
-          Description
-          <textarea rows="2" [(ngModel)]="formDescription" (ngModelChange)="markChanged()"></textarea>
-        </label>
-        <label>
-          Texte du bouton
-          <input [(ngModel)]="submitButtonLabel" (ngModelChange)="markChanged()" />
-        </label>
-      </div>
-    </aside>
-  </div>
+      <button mat-flat-button color="primary" type="button" (click)="savePrototype()">
+        <mat-icon>save</mat-icon>
+        Enregistrer le formulaire
+      </button>
+    </footer>
+  </main>
 </div>

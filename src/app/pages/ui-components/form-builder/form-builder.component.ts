@@ -1,140 +1,20 @@
 import { Component } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
-type FieldType = 'text' | 'email' | 'tel' | 'select' | 'textarea' | 'checkbox';
+type InputType = 'text' | 'email' | 'tel' | 'textarea' | 'select' | 'checkbox' | 'checkboxGroup';
 
-interface FormOption {
-  value: string;
+interface FormChoice {
+  id: number;
   label: string;
 }
 
-interface FormFieldDefinition {
-  key: string;
+interface SimpleFormField {
+  id: number;
   label: string;
-  type: FieldType;
-  placeholder: string;
-  helpText: string;
+  type: InputType;
   required: boolean;
-  visible: boolean;
-  protected: boolean;
-  options?: FormOption[];
+  choices: FormChoice[];
 }
-
-const DEFAULT_FIELDS: FormFieldDefinition[] = [
-  {
-    key: 'country',
-    label: 'Pays',
-    type: 'select',
-    placeholder: 'Sélectionnez un pays',
-    helpText: 'Déterminé automatiquement par la foire sélectionnée.',
-    required: true,
-    visible: true,
-    protected: true,
-    options: [
-      { value: 'france', label: 'France' },
-      { value: 'belgique', label: 'Belgique' },
-      { value: 'suisse', label: 'Suisse' },
-      { value: 'luxembourg', label: 'Luxembourg' }
-    ]
-  },
-  {
-    key: 'entryType',
-    label: 'Je souhaite une entrée pour',
-    type: 'select',
-    placeholder: 'Sélectionnez une option',
-    helpText: '',
-    required: true,
-    visible: true,
-    protected: false,
-    options: [
-      { value: 'couple', label: 'Couple' },
-      { value: 'friend', label: 'Moi et mon ami(e)' },
-      { value: 'single', label: 'Moi seulement' }
-    ]
-  },
-  {
-    key: 'city', label: 'Ville', type: 'text', placeholder: 'Votre ville', helpText: '',
-    required: true, visible: true, protected: false
-  },
-  {
-    key: 'lastName', label: 'Nom', type: 'text', placeholder: 'Votre nom', helpText: '',
-    required: true, visible: true, protected: true
-  },
-  {
-    key: 'firstName', label: 'Prénom', type: 'text', placeholder: 'Votre prénom', helpText: '',
-    required: true, visible: true, protected: true
-  },
-  {
-    key: 'phone', label: 'Téléphone', type: 'tel', placeholder: '+33 6 12 34 56 78',
-    helpText: 'Utilisé pour confirmer la demande d’invitation.', required: true, visible: true, protected: true
-  },
-  {
-    key: 'email', label: 'Adresse e-mail', type: 'email', placeholder: 'vous@exemple.com', helpText: '',
-    required: true, visible: true, protected: true
-  },
-  {
-    key: 'ageRange',
-    label: 'Tranche d’âge',
-    type: 'select',
-    placeholder: 'Sélectionnez votre tranche d’âge',
-    helpText: '',
-    required: true,
-    visible: true,
-    protected: false,
-    options: [
-      { value: 'under-35', label: 'Moins de 35 ans' },
-      { value: '35-70', label: 'Entre 35 et 70 ans' },
-      { value: 'over-70', label: 'Plus de 70 ans' }
-    ]
-  },
-  {
-    key: 'visitDate', label: 'Date de la visite', type: 'select', placeholder: 'Choisissez une date',
-    helpText: 'Les dates proviendront des horaires configurés pour la foire.', required: true, visible: true,
-    protected: true, options: [{ value: 'preview-date', label: 'Samedi 12 septembre 2026' }]
-  },
-  {
-    key: 'visitTime', label: 'Heure de la visite', type: 'select', placeholder: 'Choisissez un créneau',
-    helpText: 'Les créneaux dépendront de la date sélectionnée.', required: true, visible: true,
-    protected: true, options: [{ value: '10:00', label: '10:00' }, { value: '14:00', label: '14:00' }]
-  },
-  {
-    key: 'interests',
-    label: 'Quel est votre principal centre d’intérêt ?',
-    type: 'select',
-    placeholder: 'Sélectionnez votre centre d’intérêt',
-    helpText: 'Les choix peuvent être adaptés à chaque foire.',
-    required: true,
-    visible: true,
-    protected: false,
-    options: [
-      { value: 'habitat', label: 'Habitat & rénovation' },
-      { value: 'garden', label: 'Jardin & aménagement extérieur' },
-      { value: 'food', label: 'Gastronomie' }
-    ]
-  },
-  {
-    key: 'phoneConsent',
-    label: 'J’accepte d’être recontacté(e) par téléphone pour confirmer ma demande.',
-    type: 'checkbox', placeholder: '', helpText: '', required: true, visible: true, protected: true
-  },
-  {
-    key: 'partnerConsent',
-    label: 'J’accepte que mes coordonnées soient transmises à l’exposant référent de mon secteur.',
-    type: 'checkbox', placeholder: '', helpText: 'Consentement optionnel.', required: false, visible: true,
-    protected: false
-  },
-  {
-    key: 'marketingConsent',
-    label: 'J’accepte de recevoir les offres et actualités par e-mail et SMS.',
-    type: 'checkbox', placeholder: '', helpText: 'Consentement optionnel.', required: false, visible: true,
-    protected: false
-  },
-  {
-    key: 'termsConsent',
-    label: 'J’ai lu et j’accepte les Conditions Générales de Services et d’Utilisation.',
-    type: 'checkbox', placeholder: '', helpText: '', required: true, visible: true, protected: true
-  }
-];
 
 @Component({
   selector: 'app-form-builder',
@@ -142,183 +22,124 @@ const DEFAULT_FIELDS: FormFieldDefinition[] = [
   styleUrls: ['./form-builder.component.scss']
 })
 export class FormBuilderComponent {
-  formTitle = 'Réservez votre entrée gratuite';
-  formDescription = 'Complétez vos informations pour recevoir votre invitation.';
-  submitButtonLabel = 'Confirmer ma réservation';
-  formScope: 'global' | 'fair' = 'global';
-  selectedFair = 'foire-paris';
-  previewMode: 'desktop' | 'mobile' = 'desktop';
-  fields = this.cloneDefaultFields();
-  selectedFieldIndex = 0;
-  newOptionLabel = '';
-  hasLocalChanges = false;
+  private nextFieldId = 100;
+  private nextChoiceId = 1000;
 
-  readonly fairs = [
-    { value: 'foire-paris', label: 'Foire de Paris' },
-    { value: 'salon-batibouw', label: 'Salon Batibouw' },
-    { value: 'foire-libramont', label: 'Foire de Libramont' }
+  formName = 'Formulaire de réservation';
+  fields: SimpleFormField[] = [
+    this.createField('Pays', 'select', true, ['France', 'Belgique', 'Suisse', 'Luxembourg']),
+    this.createField('Je souhaite une entrée pour', 'select', true, ['Couple', 'Moi et mon ami(e)', 'Moi seulement']),
+    this.createField('Ville', 'text', true),
+    this.createField('Nom', 'text', true),
+    this.createField('Prénom', 'text', true),
+    this.createField('Téléphone', 'tel', true),
+    this.createField('Adresse e-mail', 'email', true),
+    this.createField('Tranche d’âge', 'select', true, ['Moins de 35 ans', 'Entre 35 et 70 ans', 'Plus de 70 ans']),
+    this.createField('Date de la visite', 'select', true, ['Les dates disponibles de la foire']),
+    this.createField('Heure de la visite', 'select', true, ['Les créneaux disponibles de la foire']),
+    this.createField('Quel est votre principal centre d’intérêt ?', 'select', true, [
+      'Habitat & rénovation',
+      'Jardin & aménagement extérieur',
+      'Gastronomie'
+    ]),
+    this.createField('J’accepte d’être recontacté(e) par téléphone pour confirmer ma demande.', 'checkbox', true),
+    this.createField('J’accepte que mes coordonnées soient transmises à l’exposant référent.', 'checkbox', false),
+    this.createField('J’accepte de recevoir les offres et actualités par e-mail et SMS.', 'checkbox', false),
+    this.createField('J’ai lu et j’accepte les Conditions Générales de Services et d’Utilisation.', 'checkbox', true)
   ];
 
-  readonly fieldLibrary: Array<{ type: FieldType; label: string; icon: string }> = [
-    { type: 'text', label: 'Texte court', icon: 'short_text' },
-    { type: 'textarea', label: 'Texte long', icon: 'notes' },
-    { type: 'email', label: 'E-mail', icon: 'alternate_email' },
-    { type: 'tel', label: 'Téléphone', icon: 'phone' },
-    { type: 'select', label: 'Liste de choix', icon: 'arrow_drop_down_circle' },
-    { type: 'checkbox', label: 'Case à cocher', icon: 'check_box' }
+  readonly inputTypes: Array<{ value: InputType; label: string }> = [
+    { value: 'text', label: 'Texte court' },
+    { value: 'textarea', label: 'Texte long' },
+    { value: 'email', label: 'Adresse e-mail' },
+    { value: 'tel', label: 'Numéro de téléphone' },
+    { value: 'select', label: 'Liste déroulante' },
+    { value: 'checkbox', label: 'Une case à cocher' },
+    { value: 'checkboxGroup', label: 'Plusieurs cases à cocher' }
   ];
 
   constructor(private snackBar: MatSnackBar) {}
 
-  get selectedField(): FormFieldDefinition {
-    return this.fields[this.selectedFieldIndex];
+  addField(): void {
+    this.fields.push(this.createField('Nouvelle question', 'text', false));
+    setTimeout(() => {
+      document.getElementById(`field-${this.fields.length - 1}`)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+    });
   }
 
-  get visibleFields(): FormFieldDefinition[] {
-    return this.fields.filter(field => field.visible);
-  }
-
-  selectField(index: number): void {
-    this.selectedFieldIndex = index;
-    this.newOptionLabel = '';
-  }
-
-  addField(type: FieldType): void {
-    const fieldNumber = this.fields.length + 1;
-    const field: FormFieldDefinition = {
-      key: `customField${fieldNumber}`,
-      label: this.getDefaultLabel(type),
-      type,
-      placeholder: type === 'checkbox' ? '' : 'Saisissez une valeur',
-      helpText: '',
-      required: false,
-      visible: true,
-      protected: false,
-      options: type === 'select' ? [{ value: 'option-1', label: 'Option 1' }] : undefined
-    };
-
-    this.fields.push(field);
-    this.selectedFieldIndex = this.fields.length - 1;
-    this.markChanged();
-  }
-
-  duplicateSelectedField(): void {
-    const copy = JSON.parse(JSON.stringify(this.selectedField)) as FormFieldDefinition;
-    copy.key = `${copy.key}Copy${Date.now()}`;
-    copy.label = `${copy.label} (copie)`;
-    copy.protected = false;
-    this.fields.splice(this.selectedFieldIndex + 1, 0, copy);
-    this.selectedFieldIndex += 1;
-    this.markChanged();
-  }
-
-  removeSelectedField(): void {
-    if (this.selectedField.protected) {
-      this.snackBar.open('Ce champ essentiel ne peut pas être supprimé.', 'Fermer', { duration: 3000 });
+  removeField(index: number): void {
+    if (this.fields.length === 1) {
+      this.snackBar.open('Le formulaire doit contenir au moins un champ.', 'Fermer', { duration: 3000 });
       return;
     }
-
-    this.fields.splice(this.selectedFieldIndex, 1);
-    this.selectedFieldIndex = Math.max(0, this.selectedFieldIndex - 1);
-    this.markChanged();
+    this.fields.splice(index, 1);
   }
 
-  moveField(direction: -1 | 1): void {
-    const targetIndex = this.selectedFieldIndex + direction;
-    if (targetIndex < 0 || targetIndex >= this.fields.length) return;
+  moveField(index: number, direction: -1 | 1): void {
+    const newIndex = index + direction;
+    if (newIndex < 0 || newIndex >= this.fields.length) return;
 
-    const [field] = this.fields.splice(this.selectedFieldIndex, 1);
-    this.fields.splice(targetIndex, 0, field);
-    this.selectedFieldIndex = targetIndex;
-    this.markChanged();
+    const [field] = this.fields.splice(index, 1);
+    this.fields.splice(newIndex, 0, field);
   }
 
-  toggleVisibility(field: FormFieldDefinition, event: MouseEvent): void {
-    event.stopPropagation();
-    if (field.protected) return;
-    field.visible = !field.visible;
-    this.markChanged();
-  }
-
-  addOption(): void {
-    const label = this.newOptionLabel.trim();
-    if (!label || !this.selectedField.options) return;
-
-    this.selectedField.options.push({
-      value: this.slugify(label),
-      label
-    });
-    this.newOptionLabel = '';
-    this.markChanged();
-  }
-
-  onFieldTypeChange(): void {
-    if (this.selectedField.type === 'select' && !this.selectedField.options) {
-      this.selectedField.options = [{ value: 'option-1', label: 'Option 1' }];
+  onTypeChange(field: SimpleFormField): void {
+    if (this.usesChoices(field) && field.choices.length === 0) {
+      field.choices.push(this.createChoice('Nouveau choix'));
     }
-    if (this.selectedField.type === 'checkbox') {
-      this.selectedField.placeholder = '';
+  }
+
+  addChoice(field: SimpleFormField): void {
+    field.choices.push(this.createChoice(`Choix ${field.choices.length + 1}`));
+  }
+
+  removeChoice(field: SimpleFormField, choiceIndex: number): void {
+    if (field.choices.length === 1) {
+      this.snackBar.open('Ajoutez un autre choix avant de supprimer celui-ci.', 'Fermer', { duration: 3000 });
+      return;
     }
-    this.markChanged();
+    field.choices.splice(choiceIndex, 1);
   }
 
-  removeOption(index: number): void {
-    this.selectedField.options?.splice(index, 1);
-    this.markChanged();
+  usesChoices(field: SimpleFormField): boolean {
+    return field.type === 'select' || field.type === 'checkboxGroup';
   }
 
-  resetPrototype(): void {
-    this.fields = this.cloneDefaultFields();
-    this.selectedFieldIndex = 0;
-    this.formTitle = 'Réservez votre entrée gratuite';
-    this.formDescription = 'Complétez vos informations pour recevoir votre invitation.';
-    this.submitButtonLabel = 'Confirmer ma réservation';
-    this.hasLocalChanges = false;
-    this.snackBar.open('Prototype réinitialisé localement.', 'Fermer', { duration: 2500 });
-  }
-
-  showStaticNotice(action: string): void {
+  savePrototype(): void {
     this.snackBar.open(
-      `${action} simulé : aucun changement n’est envoyé au serveur dans cette version statique.`,
+      'Prototype uniquement : rien n’est encore enregistré dans le serveur.',
       'Compris',
       { duration: 4500 }
     );
   }
 
-  markChanged(): void {
-    this.hasLocalChanges = true;
+  trackByFieldId(_index: number, field: SimpleFormField): number {
+    return field.id;
   }
 
-  getFieldIcon(type: FieldType): string {
-    return this.fieldLibrary.find(item => item.type === type)?.icon || 'input';
+  trackByChoiceId(_index: number, choice: FormChoice): number {
+    return choice.id;
   }
 
-  trackByKey(_index: number, field: FormFieldDefinition): string {
-    return field.key;
-  }
-
-  private cloneDefaultFields(): FormFieldDefinition[] {
-    return JSON.parse(JSON.stringify(DEFAULT_FIELDS)) as FormFieldDefinition[];
-  }
-
-  private getDefaultLabel(type: FieldType): string {
-    const labels: Record<FieldType, string> = {
-      text: 'Nouveau champ texte',
-      textarea: 'Nouvelle question',
-      email: 'Adresse e-mail',
-      tel: 'Numéro de téléphone',
-      select: 'Nouvelle liste de choix',
-      checkbox: 'Nouvelle case à cocher'
+  private createField(
+    label: string,
+    type: InputType,
+    required: boolean,
+    choiceLabels: string[] = []
+  ): SimpleFormField {
+    return {
+      id: this.nextFieldId++,
+      label,
+      type,
+      required,
+      choices: choiceLabels.map(choiceLabel => this.createChoice(choiceLabel))
     };
-    return labels[type];
   }
 
-  private slugify(value: string): string {
-    return value
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '');
+  private createChoice(label: string): FormChoice {
+    return { id: this.nextChoiceId++, label };
   }
 }
