@@ -28,7 +28,7 @@ export class FormBuilderComponent {
   formName = 'Formulaire de réservation';
   fields: SimpleFormField[] = [
     this.createField('Pays', 'select', true, ['France', 'Belgique', 'Suisse', 'Luxembourg']),
-    this.createField('Je souhaite une entrée pour', 'select', true, ['Couple', 'Moi et mon ami(e)', 'Moi seulement']),
+    this.createField('Je souhaite une entrée pour', 'select', true, ['Couple', 'Moi seulement']),
     this.createField('Ville', 'text', true),
     this.createField('Nom', 'text', true),
     this.createField('Prénom', 'text', true),
@@ -37,11 +37,17 @@ export class FormBuilderComponent {
     this.createField('Tranche d’âge', 'select', true, ['Moins de 35 ans', 'Entre 35 et 70 ans', 'Plus de 70 ans']),
     this.createField('Date de la visite', 'select', true, ['Les dates disponibles de la foire']),
     this.createField('Heure de la visite', 'select', true, ['Les créneaux disponibles de la foire']),
-    this.createField('Quel est votre principal centre d’intérêt ?', 'select', true, [
-      'Habitat & rénovation',
-      'Jardin & aménagement extérieur',
-      'Gastronomie'
+    this.createField('Quel est votre principal centre d’intérêt à la Foire ?', 'select', true, [
+      '🏗️ Construction & Gros œuvre',
+      '🏠 Rénovation & Toiture',
+      '🪟 Châssis & Isolation',
+      '☀️ Énergie solaire & Chauffage',
+      '🛋️ Cuisine & Aménagement intérieur',
+      '🌿 Jardin & Extérieur',
+      '💰 Aides & Primes rénovation',
+      '💡 Inspiration & Découverte'
     ]),
+    this.createField('Je souhaite réserver un rendez-vous VIP privilégié sur le stand pour mon projet (Décrivez brièvement votre projet)', 'textarea', false),
     this.createField('J’accepte d’être recontacté(e) par téléphone pour confirmer ma demande.', 'checkbox', true),
     this.createField('J’accepte que mes coordonnées soient transmises à l’exposant référent.', 'checkbox', false),
     this.createField('J’accepte de recevoir les offres et actualités par e-mail et SMS.', 'checkbox', false),

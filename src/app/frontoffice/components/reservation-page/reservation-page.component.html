@@ -81,7 +81,6 @@
           <select id="entreeType" [(ngModel)]="reservationForm.entreeType" name="entreeType" required class="form-control" [disabled]="!selectedFoire.disponible">
             <option value="">Sélectionnez</option>
             <option value="couple">Couple</option>
-            <option value="moi-et-ami">Moi et mon ami(e)</option>
             <option value="moi-seulement">Moi seulement</option>
           </select>
         </div>
@@ -178,6 +177,13 @@
             </div>
           </div>
           <small class="form-text text-muted">En remplissant ce formulaire, vous permettez à VIPLUX (monentreegratuite.com) de traiter vos données pour valider et vous transmettre votre invitation. Pour plus d'informations ou pour exercer vos droits, consultez notre <a routerLink="/politique-confidentialite" target="_blank">Politique de Confidentialité</a> ou contactez : <a href="mailto:contact@monentreegratuite.com">contact&#64;monentreegratuite.com</a>.</small>
+        </div>
+
+        <!-- Optional VIP appointment request -->
+        <div class="form-group">
+          <label for="vipProjectDescription">⭐ Je souhaite réserver un rendez-vous VIP privilégié sur le stand pour mon projet (Décrivez brièvement votre projet) <span class="consent-optional">(Optionnel)</span></label>
+          <textarea id="vipProjectDescription" [(ngModel)]="reservationForm.vipProjectDescription" name="vipProjectDescription" class="form-control" rows="3" [attr.maxlength]="vipProjectDescriptionMaxLength" placeholder="Ex. : isolation de la toiture, pose de panneaux solaires, rénovation de cuisine…" [disabled]="!selectedFoire.disponible"></textarea>
+          <small class="form-text text-muted">{{ reservationForm.vipProjectDescription.length || 0 }} / {{ vipProjectDescriptionMaxLength }}</small>
         </div>
 
         <!-- Phone contact consent -->

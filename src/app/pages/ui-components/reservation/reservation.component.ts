@@ -1,4 +1,5 @@
-import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, ViewChild, AfterViewInit, TemplateRef } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -27,6 +28,7 @@ interface Reservation {
   phone: string;
   ipAddress?: string;
   interests?: string;
+  vipProjectDescription?: string | null;
   phoneContactConsent?: boolean | null;
   partnerDataSharingConsent?: boolean | null;
   marketingConsent?: boolean | null;
@@ -47,7 +49,7 @@ interface Reservation {
 export class ReservationComponent implements OnInit, AfterViewInit {
   displayedColumns: string[] = [
     'select', 'id', 'country', 'foireName', 'selectedDate', 'selectedTime',
-    'name', 'city', 'email', 'phone', 'ipAddress', 'interests', 'consents', 'ageCategory', 'createdAt', 'status', 'actions'
+    'name', 'city', 'email', 'phone', 'ipAddress', 'interests', 'vipProject', 'consents', 'ageCategory', 'createdAt', 'status', 'actions'
   ];
 
   dataSource: MatTableDataSource<Reservation>;
@@ -62,9 +64,14 @@ export class ReservationComponent implements OnInit, AfterViewInit {
   selectedStatus: string[] = [];
   selectedFoireId: number | null = null;
   uniqueFoires: Array<{ id: number; name: string }> = [];
+  selectedInterest: string | null = null;
+  vipFilter: 'all' | 'with' | 'without' = 'all';
+  interestFilterOptions: Array<{ value: string; label: string }> = [];
+  vipRequestCount = 0;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
+  @ViewChild('detailsDialog') detailsDialog!: TemplateRef<{ $implicit: Reservation }>;
 
   private allReservations: Reservation[] = [];
   private reservationRequestId = 0;
@@ -182,7 +189,8 @@ export class ReservationComponent implements OnInit, AfterViewInit {
   constructor(
     private snackBar: MatSnackBar,
     private reservationService: ReservationService,
-    private excelExportService: ExcelExportService
+    private excelExportService: ExcelExportService,
+    private dialog: MatDialog
   ) {
     this.dataSource = new MatTableDataSource(this.allReservations);
   }
@@ -198,6 +206,22 @@ export class ReservationComponent implements OnInit, AfterViewInit {
     });
     this.uniqueFoires = Array.from(foires, ([id, name]) => ({ id, name }))
       .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /** Interest filter choices come from the loaded data, so legacy and current interests both appear. */
+  private extractInterestFilterOptions(): void {
+    const keys = new Set<string>();
+    this.allReservations.forEach(r => this.parseInterests(r.interests).forEach(key => keys.add(key)));
+    this.interestFilterOptions = Array.from(keys)
+      .map(value => ({ value, label: this.getInterestLabel(value) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+    if (this.selectedInterest && !keys.has(this.selectedInterest)) {
+      this.selectedInterest = null;
+    }
+  }
+
+  hasVipRequest(reservation: Reservation): boolean {
+    return !!reservation.vipProjectDescription && reservation.vipProjectDescription.trim().length > 0;
   }
 
   ngAfterViewInit(): void {
@@ -230,6 +254,7 @@ export class ReservationComponent implements OnInit, AfterViewInit {
           phone: r.phone,
           ipAddress: r.ipAddress,
           interests: r.interests,
+          vipProjectDescription: r.vipProjectDescription,
           phoneContactConsent: r.phoneContactConsent,
           partnerDataSharingConsent: r.partnerDataSharingConsent,
           marketingConsent: r.marketingConsent,
@@ -241,6 +266,7 @@ export class ReservationComponent implements OnInit, AfterViewInit {
           createdAt: r.createdAt,
           status: r.status
         }));
+        this.extractInterestFilterOptions();
         this.loadReservations();
         // The fair list must continue to contain every fair when a single fair is selected.
         if (this.selectedFoireId === null) {
@@ -306,6 +332,7 @@ export class ReservationComponent implements OnInit, AfterViewInit {
         data.city.toLowerCase().includes(this.searchText) ||
         data.foireName.toLowerCase().includes(this.searchText) ||
         (data.ipAddress || '').toLowerCase().includes(this.searchText) ||
+        (data.vipProjectDescription || '').toLowerCase().includes(this.searchText) ||
         data.id.toString().includes(this.searchText);
       
       // Status filter
@@ -317,12 +344,19 @@ export class ReservationComponent implements OnInit, AfterViewInit {
       const matchesFoire = this.selectedFoireId === null ||
         data.foireId === this.selectedFoireId;
       
-      return matchesSearch && matchesStatus && matchesFoire;
+      const matchesInterest = !this.selectedInterest ||
+        this.parseInterests(data.interests).includes(this.selectedInterest);
+
+      const matchesVip = this.vipFilter === 'all' ||
+        (this.vipFilter === 'with') === this.hasVipRequest(data);
+
+      return matchesSearch && matchesStatus && matchesFoire && matchesInterest && matchesVip;
     };
     
     // Trigger filter by setting a unique value each time
     this.dataSource.filter = Math.random().toString();
     this.reservationCount = this.dataSource.filteredData.length;
+    this.vipRequestCount = this.dataSource.filteredData.filter(r => this.hasVipRequest(r)).length;
     
     if (this.dataSource.paginator) {
       this.dataSource.paginator.firstPage();
@@ -330,8 +364,13 @@ export class ReservationComponent implements OnInit, AfterViewInit {
   }
   
   viewDetails(reservation: Reservation): void {
-    // TODO: Open dialog with reservation details
-    this.showSnackBar(`Affichage des détails de la réservation ${reservation.id}`, 'success');
+    this.dialog.open(this.detailsDialog, {
+      data: reservation,
+      width: '640px',
+      maxWidth: '95vw',
+      maxHeight: '90vh',
+      autoFocus: false
+    });
   }
 
   exportToExcel(): void {
@@ -507,7 +546,8 @@ export class ReservationComponent implements OnInit, AfterViewInit {
   parseInterests(interestsJson: string | undefined): string[] {
     if (!interestsJson) return [];
     try {
-      return JSON.parse(interestsJson);
+      const parsed = JSON.parse(interestsJson);
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
@@ -537,7 +577,15 @@ export class ReservationComponent implements OnInit, AfterViewInit {
       'mobilites_auto_moto': '🚗 Mobilités & Auto-Moto',
       'artisanat_monde_decoration': '🏺 Artisanat du monde & Décoration',
       'village_international_culture': '🌍 Village International & Culture',
-      'visite_generale_ambiance_foire': '🌾 Visite générale & Ambiance foire'
+      'visite_generale_ambiance_foire': '🌾 Visite générale & Ambiance foire',
+      'construction_gros_oeuvre': '🏗️ Construction & Gros œuvre',
+      'renovation_toiture': '🏠 Rénovation & Toiture',
+      'chassis_isolation': '🪟 Châssis & Isolation',
+      'energie_solaire_chauffage': '☀️ Énergie solaire & Chauffage',
+      'cuisine_amenagement_interieur': '🛋️ Cuisine & Aménagement intérieur',
+      'jardin_exterieur': '🌿 Jardin & Extérieur',
+      'aides_primes_renovation': '💰 Aides & Primes rénovation',
+      'inspiration_decouverte': '💡 Inspiration & Découverte'
     };
     return labels[interestValue] || interestValue;
   }

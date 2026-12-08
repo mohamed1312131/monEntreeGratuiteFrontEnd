@@ -328,6 +328,11 @@
     max-width: 250px;
   }
 
+  .col-vip {
+    min-width: 160px;
+    max-width: 220px;
+  }
+
   .col-consents {
     min-width: 230px;
     max-width: 280px;
@@ -718,5 +723,65 @@
       width: 14px;
       height: 14px;
     }
+  }
+}
+
+/* VIP appointment request */
+.vip-project-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  max-width: 220px;
+  padding: 4px 6px;
+  border: 1px solid #fbbf24;
+  border-radius: 6px;
+  background: #fffbeb;
+  color: #78350f;
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover { background: #fef3c7; }
+
+  .vip-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+  }
+}
+
+/* Details dialog (rendered in the overlay, outside the table container) */
+.details-title { font-size: 18px; }
+
+.details-content {
+  .details-vip {
+    margin-bottom: 16px;
+    padding: 12px;
+    border: 1px solid #fbbf24;
+    border-radius: 8px;
+    background: #fffbeb;
+
+    h3 { margin: 0 0 6px; font-size: 14px; color: #92400e; }
+  }
+
+  .details-vip-text,
+  .details-pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .details-grid {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 6px 12px;
+    margin: 0;
+
+    dt { font-weight: 600; color: #555; }
+    dd { margin: 0; word-break: break-word; }
   }
 }

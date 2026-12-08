@@ -61,7 +61,15 @@ export class ExcelExportService {
       'mobilites_auto_moto': 'Mobilités & Auto-Moto',
       'artisanat_monde_decoration': 'Artisanat du monde & Décoration',
       'village_international_culture': 'Village International & Culture',
-      'visite_generale_ambiance_foire': 'Visite générale & Ambiance foire'
+      'visite_generale_ambiance_foire': 'Visite générale & Ambiance foire',
+      'construction_gros_oeuvre': 'Construction & Gros œuvre',
+      'renovation_toiture': 'Rénovation & Toiture',
+      'chassis_isolation': 'Châssis & Isolation',
+      'energie_solaire_chauffage': 'Énergie solaire & Chauffage',
+      'cuisine_amenagement_interieur': 'Cuisine & Aménagement intérieur',
+      'jardin_exterieur': 'Jardin & Extérieur',
+      'aides_primes_renovation': 'Aides & Primes rénovation',
+      'inspiration_decouverte': 'Inspiration & Découverte'
     };
 
     const formattedData = reservations.map(r => ({
@@ -78,6 +86,7 @@ export class ExcelExportService {
       'Téléphone': r.phone,
       'Adresse IP': r.ipAddress || 'N/A',
       'Intérêts': this.formatInterestsForExport(r.interests, interestLabels),
+      'Projet RDV VIP': r.vipProjectDescription || '',
       'Consentement contact téléphonique': this.formatConsentForExport(r.phoneContactConsent),
       'Consentement partage avec l\'exposant': this.formatConsentForExport(r.partnerDataSharingConsent),
       'Consentement marketing e-mail/SMS': this.formatConsentForExport(r.marketingConsent),

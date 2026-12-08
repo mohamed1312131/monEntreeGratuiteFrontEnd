@@ -19,6 +19,7 @@ export interface ReservationData {
   phone: string;
   ipAddress?: string;
   interests?: string;
+  vipProjectDescription?: string | null;
   phoneContactConsent?: boolean | null;
   partnerDataSharingConsent?: boolean | null;
   marketingConsent?: boolean | null;
@@ -46,6 +47,7 @@ export interface ReservationCreateDTO {
   partnerDataSharingConsent: boolean;
   marketingConsent: boolean;
   termsAccepted: boolean;
+  vipProjectDescription?: string | null;
 }
 
 @Injectable({

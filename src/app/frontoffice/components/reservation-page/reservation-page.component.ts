@@ -49,6 +49,7 @@ interface ReservationForm {
   email: string;
   trancheAge: string;
   interests: string[];
+  vipProjectDescription: string;
   selectedDate: string;
   selectedTime: string;
   acceptPhoneContact: boolean;
@@ -85,15 +86,16 @@ export class ReservationPageComponent implements OnInit, OnDestroy {
   isLoading = true;
 
   availableInterests = [
-    { value: 'equipement_cuisine_gastronomie', label: 'Équipement de cuisine & Gastronomie (pour les passionnés de cuisine, spécialités du terroir, démonstrations et rééquipement.)', icon: '🍳' },
-    { value: 'habitat_ameublement_renovation', label: 'Habitat, Ameublement & Rénovation (pour ceux qui ont un projet d\'aménagement intérieur, de mobilier, de cuisine ou de travaux d\'isolation.)', icon: '🏡' },
-    { value: 'amenagement_exterieur_mobilier_jardin', label: 'Aménagement extérieur & Mobilier de jardin (pour ceux qui ont un projet de terrasse, pergola, mobilier outdoor, spa ou brasero haut de gamme.)', icon: '🔥' },
-    { value: 'jardins_paysagisme_espaces_verts', label: 'Jardins, Paysagisme & Espaces verts (pour l\'aménagement paysager, les plantes, l\'entretien des extérieurs et le matériel d\'espaces verts.)', icon: '🌳' },
-    { value: 'mobilites_auto_moto', label: 'Mobilités & Auto-Moto (pour découvrir les véhicules électriques, mobilités douces, nouvelles technologies et solutions de transport.)', icon: '🚗' },
-    { value: 'artisanat_monde_decoration', label: 'Artisanat du monde & Décoration (pour dénicher des créations uniques, des objets de déco, de la mode et des produits artisanaux locaux ou internationaux.)', icon: '🏺' },
-    { value: 'village_international_culture', label: 'Village International & Culture (pour voyager à travers le pavillon invité d\'honneur, découvrir d\'autres cultures et échanger avec des exposants du monde.)', icon: '🌍' },
-    { value: 'visite_generale_ambiance_foire', label: 'Visite générale & Ambiance foire (pour profiter de l\'ambiance, des animations en famille, des spectacles, des scènes musicales et de la vie nocturne.)', icon: '🌾' }
+    { value: 'construction_gros_oeuvre', label: 'Construction & Gros œuvre', icon: '🏗️' },
+    { value: 'renovation_toiture', label: 'Rénovation & Toiture', icon: '🏠' },
+    { value: 'chassis_isolation', label: 'Châssis & Isolation', icon: '🪟' },
+    { value: 'energie_solaire_chauffage', label: 'Énergie solaire & Chauffage', icon: '☀️' },
+    { value: 'cuisine_amenagement_interieur', label: 'Cuisine & Aménagement intérieur', icon: '🛋️' },
+    { value: 'jardin_exterieur', label: 'Jardin & Extérieur', icon: '🌿' },
+    { value: 'aides_primes_renovation', label: 'Aides & Primes rénovation', icon: '💰' },
+    { value: 'inspiration_decouverte', label: 'Inspiration & Découverte', icon: '💡' }
   ];
+  readonly vipProjectDescriptionMaxLength = 1000;
 
   isInterestsDropdownOpen = false;
 
@@ -107,6 +109,7 @@ export class ReservationPageComponent implements OnInit, OnDestroy {
     email: '',
     trancheAge: '',
     interests: [],
+    vipProjectDescription: '',
     selectedDate: '',
     selectedTime: '',
     acceptPhoneContact: false,
@@ -290,6 +293,11 @@ export class ReservationPageComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if ((this.reservationForm.vipProjectDescription || '').trim().length > this.vipProjectDescriptionMaxLength) {
+      this.errorMessage = `La description de votre projet ne doit pas dépasser ${this.vipProjectDescriptionMaxLength} caractères.`;
+      return;
+    }
+
     if (!this.reservationForm.ville) {
       this.errorMessage = 'Veuillez renseigner votre ville.';
       return;
@@ -342,6 +350,7 @@ export class ReservationPageComponent implements OnInit, OnDestroy {
       ville: this.reservationForm.ville,
       email: this.reservationForm.email,
       interests: this.reservationForm.interests,
+      vipProjectDescription: this.reservationForm.vipProjectDescription?.trim() || null,
       phoneContactConsent: this.reservationForm.acceptPhoneContact,
       partnerDataSharingConsent: this.reservationForm.acceptPartnerShare,
       marketingConsent: this.reservationForm.acceptMarketing,

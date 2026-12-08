@@ -12,6 +12,7 @@
         <mat-icon class="header-icon">event_available</mat-icon>
         <h1 class="header-title">Réservations</h1>
         <span class="count-badge">{{ reservationCount }}</span>
+        <span class="count-badge" *ngIf="vipRequestCount > 0" matTooltip="Demandes de rendez-vous VIP (filtres actuels)">⭐ {{ vipRequestCount }} RDV VIP</span>
       </div>
     </div>
     
@@ -45,6 +46,23 @@
         <mat-select [(ngModel)]="selectedFoireId" (selectionChange)="onFoireChange()">
           <mat-option [value]="null">Toutes les foires</mat-option>
           <mat-option *ngFor="let foire of uniqueFoires" [value]="foire.id">{{ foire.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="compact-filter">
+        <mat-label>Centre d'intérêt</mat-label>
+        <mat-select [(ngModel)]="selectedInterest" (selectionChange)="applyFilters()">
+          <mat-option [value]="null">Tous</mat-option>
+          <mat-option *ngFor="let interest of interestFilterOptions" [value]="interest.value">{{ interest.label }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="compact-filter">
+        <mat-label>RDV VIP</mat-label>
+        <mat-select [(ngModel)]="vipFilter" (selectionChange)="applyFilters()">
+          <mat-option value="all">Tous</mat-option>
+          <mat-option value="with">Avec projet VIP</mat-option>
+          <mat-option value="without">Sans projet VIP</mat-option>
         </mat-select>
       </mat-form-field>
     </div>
@@ -195,6 +213,19 @@
         </td>
       </ng-container>
 
+      <!-- VIP appointment request Column -->
+      <ng-container matColumnDef="vipProject">
+        <th mat-header-cell *matHeaderCellDef class="col-vip">Projet VIP</th>
+        <td mat-cell *matCellDef="let row" class="col-vip">
+          <button *ngIf="hasVipRequest(row)" type="button" class="vip-project-cell"
+                  [title]="row.vipProjectDescription" (click)="viewDetails(row); $event.stopPropagation()">
+            <span class="vip-star">⭐</span>
+            <span class="vip-text">{{ row.vipProjectDescription }}</span>
+          </button>
+          <span *ngIf="!hasVipRequest(row)" style="color: #999;">—</span>
+        </td>
+      </ng-container>
+
       <!-- Consent choices Column -->
       <ng-container matColumnDef="consents">
         <th mat-header-cell *matHeaderCellDef class="col-consents">Consentements</th>
@@ -281,3 +312,32 @@
     ></mat-paginator>
   </div>
 </div>
+
+<!-- Reservation details dialog -->
+<ng-template #detailsDialog let-data>
+  <h2 mat-dialog-title class="details-title">Réservation #{{ data.id }} — {{ data.name }}</h2>
+  <mat-dialog-content class="details-content">
+    <section class="details-vip" *ngIf="hasVipRequest(data)">
+      <h3>⭐ Demande de rendez-vous VIP — projet</h3>
+      <p class="details-vip-text">{{ data.vipProjectDescription }}</p>
+    </section>
+
+    <dl class="details-grid">
+      <dt>Statut</dt><dd><span [class]="'status-badge ' + getStatusClass(data.status)">{{ getStatusLabel(data.status) }}</span></dd>
+      <dt>Foire</dt><dd>{{ data.foireName }}</dd>
+      <dt>Visite</dt><dd>{{ data.selectedDate || 'N/A' }} à {{ data.selectedTime || 'N/A' }}</dd>
+      <dt>Email</dt><dd>{{ data.email || 'N/A' }}</dd>
+      <dt>Téléphone</dt><dd>{{ data.phone || 'N/A' }}</dd>
+      <dt>Ville</dt><dd>{{ data.city || 'N/A' }}</dd>
+      <dt>Tranche d'âge</dt><dd>{{ getAgeLabel(data.ageCategory) }}</dd>
+      <dt>Centre d'intérêt</dt><dd>{{ formatInterests(data.interests) }}</dd>
+      <dt>Projet VIP</dt><dd>{{ hasVipRequest(data) ? 'Oui' : 'Non' }}</dd>
+      <dt>Consentements</dt><dd class="details-pre">{{ formatConsentSummary(data) }}</dd>
+      <dt>Adresse IP</dt><dd>{{ data.ipAddress || 'N/A' }}</dd>
+      <dt>Créée le</dt><dd>{{ data.createdAt ? (data.createdAt | date:'dd/MM/yyyy HH:mm') : 'N/A' }}</dd>
+    </dl>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>Fermer</button>
+  </mat-dialog-actions>
+</ng-template>
